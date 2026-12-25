@@ -1,0 +1,251 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #2196F3;
+    --secondary: #64B5F6;
+    --dark: #183B56;
+    --text: #64748B;
+    --background: #F4F9FF;
+    --white: #FFFFFF;
+}
+
+body {
+    font-family: 'Prompt', sans-serif;
+    background: var(--background);
+    color: var(--dark);
+    line-height: 1.7;
+}
+
+/* Navigation */
+nav {
+    background: rgba(255,255,255,0.95);
+    padding: 18px 9%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 3px 20px rgba(33,150,243,0.08);
+}
+
+nav h2 {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+nav a {
+    color: var(--dark);
+    text-decoration: none;
+    margin-left: 30px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: var(--primary);
+}
+
+/* Profile */
+.profile {
+    min-height: 430px;
+    padding: 65px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #E3F2FD, #FFFFFF, #EAF6FF);
+}
+
+.profile img {
+    width: 175px;
+    height: 175px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 6px solid white;
+    box-shadow: 0 10px 30px rgba(33,150,243,0.2);
+    margin-bottom: 20px;
+}
+
+.profile h1 {
+    font-size: 34px;
+    color: var(--dark);
+    margin-bottom: 10px;
+}
+
+.profile h1 span {
+    color: var(--primary);
+}
+
+.profile p {
+    color: var(--text);
+    margin-top: 5px;
+}
+
+/* Information Cards */
+.info {
+    background: white;
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 30px;
+    border-radius: 18px;
+    border: 1px solid #E2F0FC;
+    box-shadow: 0 8px 30px rgba(33,150,243,0.06);
+    transition: 0.3s;
+}
+
+.info:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(33,150,243,0.13);
+}
+
+.info h2 {
+    color: var(--primary);
+    margin-bottom: 20px;
+    font-size: 22px;
+}
+
+.info p {
+    color: var(--text);
+    margin: 12px 0;
+}
+
+.info ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.info li {
+    background: #EAF6FF;
+    color: #1682D4;
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Contact */
+.contact {
+    background: white;
+    max-width: 600px;
+    margin: 65px auto;
+    padding: 40px;
+    border-radius: 22px;
+    box-shadow: 0 10px 40px rgba(33,150,243,0.09);
+    border: 1px solid #E2F0FC;
+}
+
+.contact h1 {
+    color: var(--primary);
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.contact > p {
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: 500;
+    color: var(--dark);
+    margin: 15px 0 7px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid #DCEAF7;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    background: #F9FCFF;
+    transition: 0.3s;
+}
+
+input:focus, textarea:focus {
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(33,150,243,0.1);
+}
+
+textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+/* Button */
+button {
+    margin-top: 25px;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(135deg, #2196F3, #64B5F6);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 7px 18px rgba(33,150,243,0.23);
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(33,150,243,0.3);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #94A3B8;
+    font-size: 14px;
+    margin-top: 50px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    nav {
+        padding: 15px 5%;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 0 10px;
+        font-size: 14px;
+    }
+
+    .profile h1 {
+        font-size: 25px;
+    }
+
+    .info {
+        margin: 18px 15px;
+        padding: 22px;
+    }
+
+    .contact {
+        margin: 30px 15px;
+        padding: 25px 20px;
+    }
+}
