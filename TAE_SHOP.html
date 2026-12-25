@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TAE SHOP | ร้านขายรองเท้า</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="tae-shop.css">
+
+    <script>
+        let products = [];
+        let cart = [];
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[char]);
+        }
+
+        function submitForm() {
+            const name = document.getElementById('productName').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const priceInput = document.getElementById('productPrice').value;
+            const price = Number(priceInput);
+            const size = document.getElementById('productSize').value.trim();
+            const imageFile = document.getElementById('productImage').files[0];
+            const active = document.getElementById('active').checked;
+
+            if (!name || !category || priceInput === '' ||
+                !Number.isFinite(price) || price < 0) {
+                new bootstrap.Toast(document.getElementById('toast-container')).show();
+                return;
+            }
+
+            const saveProduct = (imageUrl) => {
+                products.push({
+                    id: Date.now() + Math.random(),
+                    name,
+                    description,
+                    category,
+                    price,
+                    size,
+                    active,
+                    imageUrl: imageUrl || ''
+                });
+
+                document.getElementById('productForm').reset();
+                displayProducts();
+            };
+
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = event => saveProduct(event.target.result);
+                reader.readAsDataURL(imageFile);
+            } else {
+                saveProduct('');
+            }
+        }
+
+        function displayProducts() {
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '';
+
+            const searchQuery = document.getElementById('keyword').value.toLowerCase().trim();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+
+            const filteredProducts = products.filter(product => {
+                const matchesSearch =
+                    product.name.toLowerCase().includes(searchQuery) ||
+                    product.description.toLowerCase().includes(searchQuery) ||
+                    product.category.toLowerCase().includes(searchQuery);
+
+                const matchesCategory =
+                    !categoryFilter || product.category === categoryFilter;
+
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filteredProducts.length === 0) {
+                productList.innerHTML =
+                    '<p class="text-muted mb-0">ยังไม่มีสินค้าในร้าน</p>';
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const item = document.createElement('div');
+                item.className = 'mb-3 col-12 col-md-6 col-lg-4';
+
+                const imageSource = product.imageUrl ||
+                    'https://placehold.co/400x300?text=TAE+SHOP';
+
+                item.innerHTML = `
+                    <div class="card h-100">
+                        <img src="${imageSource}"
+                             class="card-img-top product-img"
+                             alt="รูปภาพรองเท้า">
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${escapeHTML(product.name)}</h5>
+
+                            <p class="card-text">
+                                ${escapeHTML(product.description || 'ไม่มีรายละเอียด')}
+                            </p>
+
+                            <p class="mb-1">
+                                <small class="text-muted">
+                                    ${escapeHTML(product.category)}
+                                    ${product.size ? ' · ไซซ์ ' + escapeHTML(product.size) : ''}
+                                    · ${product.active ? 'พร้อมจำหน่าย' : 'ปิดจำหน่าย'}
+                                </small>
+                            </p>
+
+                            <p class="price mb-3">
+                                ฿${product.price.toLocaleString('th-TH', {
+                                    minimumFractionDigits: 2
+                                })}
+                            </p>
+
+                            <button class="btn btn-primary mt-auto"
+                                    type="button"
+                                    onclick="addToCart('${product.id}')">
+                                <i class="bi bi-cart-plus"></i>
+                                เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                productList.appendChild(item);
+            });
+        }
+
+        function addToCart(id) {
+            const product = products.find(item => String(item.id) === String(id));
+
+            if (!product) return;
+
+            if (!product.active) {
+                alert('สินค้านี้ปิดจำหน่ายอยู่');
+                return;
+            }
+
+            const cartItem = cart.find(item => String(item.id) === String(id));
+
+            if (cartItem) {
+                cartItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            displayCart();
+        }
+
+        function changeQuantity(id, amount) {
+            const item = cart.find(product => String(product.id) === String(id));
+
+            if (!item) return;
+
+            item.quantity += amount;
+
+            if (item.quantity <= 0) {
+                cart = cart.filter(product => String(product.id) !== String(id));
+            }
+
+            displayCart();
+        }
+
+        function displayCart() {
+            const cartList = document.getElementById('cartList');
+            cartList.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartList.innerHTML =
+                    '<p class="text-muted mb-0">ยังไม่มีสินค้าในตะกร้า</p>';
+            } else {
+                cart.forEach(item => {
+                    const row = document.createElement('div');
+
+                    row.className =
+                        'd-flex flex-wrap justify-content-between align-items-center border-bottom py-2 gap-2';
+
+                    row.innerHTML = `
+                        <div>
+                            <strong>${escapeHTML(item.name)}</strong>
+                            <div class="text-muted small">
+                                ฿${item.price.toLocaleString('th-TH')} × ${item.quantity}
+                            </div>
+                        </div>
+
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary"
+                                onclick="changeQuantity('${item.id}', -1)">−</button>
+
+                            <button class="btn btn-outline-secondary" disabled>
+                                ${item.quantity}
+                            </button>
+
+                            <button class="btn btn-outline-secondary"
+                                onclick="changeQuantity('${item.id}', 1)">+</button>
+                        </div>
+                    `;
+
+                    cartList.appendChild(row);
+                });
+            }
+
+            const total = cart.reduce(
+                (sum, item) => sum + item.price * item.quantity, 0
+            );
+
+            const count = cart.reduce(
+                (sum, item) => sum + item.quantity, 0
+            );
+
+            document.getElementById('cartTotal').textContent =
+                '฿' + total.toLocaleString('th-TH', {
+                    minimumFractionDigits: 2
+                });
+
+            document.getElementById('cartCount').textContent = count;
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="container py-4">
+
+        <!-- Header -->
+        <header class="shop-header mb-4">
+            <div class="brand-mark">
+                <i class="bi bi-bag-heart-fill"></i>
+            </div>
+
+            <div>
+                <p class="brand-kicker mb-1">STEP INTO YOUR STYLE</p>
+                <h2 class="mb-1">TAE SHOP</h2>
+                <p class="brand-subtitle mb-0">
+                    ร้านขายรองเท้า เลือกคู่ที่ใช่ในสไตล์ของคุณ
+                </p>
+            </div>
+        </header>
+
+        <!-- Add Product -->
+        <button class="btn btn-secondary" type="button"
+            data-bs-toggle="collapse" data-bs-target="#productForm">
+
+            <i class="bi bi-plus-circle"></i>
+            เพิ่มรองเท้า
+        </button>
+
+        <form id="productForm" class="collapse mt-3 border rounded p-3">
+
+            <div class="mb-3">
+                <label for="productName" class="form-label">
+                    ชื่อรองเท้า:
+                </label>
+                <input type="text" id="productName"
+                    class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="productDescription" class="form-label">
+                    รายละเอียดรองเท้า:
+                </label>
+
+                <textarea id="productDescription"
+                    class="form-control" rows="3"></textarea>
+
+                <div class="form-text">
+                    ระบุรายละเอียด เช่น สี วัสดุ หรือรูปแบบรองเท้า
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="productCategory" class="form-label">
+                    ประเภทรองเท้า:
+                </label>
+
+                <select id="productCategory"
+                    class="form-select" required>
+
+                    <option value="">เลือกประเภทรองเท้า</option>
+                    <option value="รองเท้าผ้าใบ">รองเท้าผ้าใบ</option>
+                    <option value="รองเท้ากีฬา">รองเท้ากีฬา</option>
+                    <option value="รองเท้าแตะ">รองเท้าแตะ</option>
+                    <option value="รองเท้าหนัง">รองเท้าหนัง</option>
+                    <option value="รองเท้าส้นสูง">รองเท้าส้นสูง</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="productSize" class="form-label">
+                    ไซซ์รองเท้า:
+                </label>
+
+                <input type="text" id="productSize"
+                    class="form-control"
+                    placeholder="เช่น 38-44">
+            </div>
+
+            <div class="mb-3">
+                <label for="productImage" class="form-label">
+                    รูปภาพรองเท้า:
+                </label>
+
+                <input type="file" id="productImage"
+                    class="form-control" accept="image/*">
+
+                <div class="form-text">
+                    เลือกรูปรองเท้าจากอุปกรณ์
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="productPrice" class="form-label">
+                    ราคา (บาท):
+                </label>
+
+                <input type="number" id="productPrice"
+                    class="form-control" min="0"
+                    step="0.01" required
+                    placeholder="กรอกราคารองเท้า">
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input"
+                    type="checkbox" id="active" checked>
+
+                <label class="form-check-label" for="active">
+                    พร้อมจำหน่าย
+                </label>
+            </div>
+
+            <button type="button"
+                class="btn btn-primary"
+                onclick="submitForm()">
+                บันทึกสินค้า
+            </button>
+
+        </form>
+
+        <!-- Search and Filter -->
+        <div class="row mt-4">
+            <div class="col-12 border rounded p-3">
+
+                <div class="row g-2">
+
+                    <div class="col-12 col-md-7">
+                        <div class="input-group">
+
+                            <input type="text"
+                                class="form-control"
+                                id="keyword"
+                                placeholder="ค้นหารองเท้า..."
+                                oninput="displayProducts()">
+
+                            <button class="btn btn-outline-secondary"
+                                type="button"
+                                onclick="displayProducts()">
+
+                                <i class="bi bi-search"></i>
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-5">
+                        <select id="categoryFilter"
+                            class="form-select"
+                            onchange="displayProducts()">
+
+                            <option value="">ทุกประเภท</option>
+                            <option value="รองเท้าผ้าใบ">รองเท้าผ้าใบ</option>
+                            <option value="รองเท้ากีฬา">รองเท้ากีฬา</option>
+                            <option value="รองเท้าแตะ">รองเท้าแตะ</option>
+                            <option value="รองเท้าหนัง">รองเท้าหนัง</option>
+                            <option value="รองเท้าส้นสูง">รองเท้าส้นสูง</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="mt-4 border rounded p-3">
+            <h5>
+                <i class="bi bi-grid"></i>
+                รองเท้าทั้งหมด
+            </h5>
+
+            <div id="productList" class="row">
+                <p class="text-muted mb-0">ยังไม่มีสินค้าในร้าน</p>
+            </div>
+        </div>
+
+        <!-- Cart -->
+        <div class="mt-4 border rounded p-3">
+
+            <h5>
+                <i class="bi bi-cart3"></i>
+                ตะกร้าสินค้า (
+                <span id="cartCount">0</span>)
+            </h5>
+
+            <div id="cartList">
+                <p class="text-muted mb-0">
+                    ยังไม่มีสินค้าในตะกร้า
+                </p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
+                <strong>ยอดรวม:</strong>
+                <span id="cartTotal">฿0.00</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Notification -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+
+        <div class="toast" role="alert" id="toast-container">
+
+            <div class="toast-header">
+                <h5 class="me-auto mb-0">แจ้งเตือน</h5>
+
+                <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="toast">
+                </button>
+            </div>
+
+            <div class="toast-body">
+                กรุณากรอกชื่อ ประเภท และราคาสินค้าให้ถูกต้อง
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
